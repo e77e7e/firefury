@@ -1,0 +1,651 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PIXEL ARCADE - CAR DRIVE</title>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background: #111;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+#game {
+    position: relative;
+    width: min(500px, 100vw);
+    height: min(700px, calc(100dvh - 170px));
+    min-height: 400px;
+    margin: auto;
+    overflow: hidden;
+}
+
+canvas { width: 100%; height: 100%; display: block; }
+
+#dashboard {
+    width: min(500px, 100%);
+    margin: 8px auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #111;
+    border: 1px solid #777;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: left;
+}
+
+#mainStats { display: flex; justify-content: space-between; gap: 10px; }
+
+.stat small {
+    display: block;
+    color: #aaa;
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.stat strong { font-size: 21px; color: #b8d43c; }
+
+#statistics {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid #555;
+    padding-top: 8px;
+    font-size: 11px;
+}
+
+#statistics strong { color: #b8d43c; }
+
+#laneTimer {
+    display: none;
+    color: #b8d43c;
+    font-size: 11px;
+    font-weight: bold;
+    text-align: center;
+}
+
+#pauseBtn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 10px 16px;
+    background: #111e;
+    color: #b8d43c;
+    border: 1px solid #777;
+    border-radius: 6px;
+    font-weight: bold;
+    z-index: 4;
+}
+
+#restart {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 15px 28px;
+    border: none;
+    background: #b8d43c;
+    font-weight: bold;
+    font-size: 16px;
+    z-index: 5;
+}
+
+#checkpointNotice {
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 85%;
+    padding: 12px;
+    background: #111e;
+    border: 1px solid #b8d43c;
+    color: #b8d43c;
+    font-size: 13px;
+    font-weight: bold;
+    z-index: 4;
+}
+
+#nextGamePopup {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+    padding: 25px;
+    background: #111;
+    border: 2px solid #b8d43c;
+    border-radius: 12px;
+    z-index: 10;
+}
+
+#nextGamePopup h2 {
+    color: #b8d43c;
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+#nextGamePopup p {
+    color: white;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+#nextGamePopup button {
+    padding: 12px 22px;
+    background: #b8d43c;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#controls {
+    display: flex;
+    justify-content: space-between;
+    width: min(500px, 100%);
+    margin: auto;
+    padding: 12px;
+}
+
+.control-group { display: flex; gap: 10px; }
+
+.control {
+    width: 65px;
+    height: 60px;
+    border: 1px solid #777;
+    border-radius: 10px;
+    background: #292929;
+    color: white;
+    font-size: 24px;
+    touch-action: none;
+    user-select: none;
+}
+
+.control:active { background: #b8d43c; color: black; }
+
+@media (max-width: 380px) {
+    #dashboard { padding: 9px; gap: 7px; }
+    .stat strong { font-size: 18px; }
+    #statistics { font-size: 10px; }
+}
+
+@media (min-width: 700px) {
+    #controls { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+    <canvas id="canvas" width="500" height="700"></canvas>
+
+    <div id="checkpointNotice">
+        REACH 6.2 KM TO UNLOCK THE NEXT GAME!
+    </div>
+
+    <button id="pauseBtn" onclick="togglePause()">PAUSE</button>
+    <button id="restart" onclick="restartGame()">RESTART</button>
+
+    <div id="nextGamePopup">
+        <h2>6.2 KM REACHED!</h2>
+        <p>FIRST GAME COMPLETED!</p>
+        <button onclick="goToNextGame()">NEXT LEVEL</button>
+    </div>
+</div>
+
+<div id="dashboard">
+    <div id="mainStats">
+        <div class="stat">
+            <small>SPEED</small>
+            <strong><span id="speed">0</span> km/h</strong>
+        </div>
+
+        <div class="stat">
+            <small>DISTANCE</small>
+            <strong><span id="distance">0 m</span></strong>
+        </div>
+    </div>
+
+    <div id="statistics">
+        <div>DODGED: <strong id="dodged">0</strong></div>
+        <div>AVG SPEED: <strong id="averageSpeed">0</strong> km/h</div>
+    </div>
+
+    <div id="laneTimer">FREE LANE MOVEMENT: 8.0s</div>
+</div>
+
+<div id="controls">
+    <div class="control-group">
+        <button class="control" data-key="a">◀</button>
+        <button class="control" data-key="d">▶</button>
+    </div>
+
+    <div class="control-group">
+        <button class="control" data-key="s">▼</button>
+        <button class="control" data-key="w">▲</button>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const speedText = document.getElementById("speed");
+const distanceText = document.getElementById("distance");
+const restartBtn = document.getElementById("restart");
+const pauseBtn = document.getElementById("pauseBtn");
+const dodgedText = document.getElementById("dodged");
+const averageSpeedText = document.getElementById("averageSpeed");
+const laneTimerText = document.getElementById("laneTimer");
+const nextGamePopup = document.getElementById("nextGamePopup");
+const checkpointNotice = document.getElementById("checkpointNotice");
+
+const W = 500;
+const H = 700;
+const CHECKPOINT_DISTANCE = 6200;
+
+const road = { x: 25, width: 425 };
+
+let car = {
+    x: 230,
+    y: 460,
+    width: 40,
+    height: 75,
+    speed: 0
+};
+
+let laneTime = 8;
+let laneTimeLeft = 8;
+let laneMovementActive = false;
+let laneDirection = 0;
+let laneSpeed = 4;
+
+const roadLeft = road.x + 6;
+const roadRight = road.x + road.width - 6;
+
+let keys = {};
+let roadOffset = 0;
+let distance = 0;
+let traffic = [];
+let playing = true;
+let paused = false;
+let checkpointReached = false;
+let lastSpawn = 0;
+let animationId;
+let lastFrameTime = 0;
+
+let carsDodged = 0;
+let totalTime = 0;
+let speedTotal = 0;
+
+// KEYBOARD
+document.addEventListener("keydown", e => {
+    const key = e.key.toLowerCase();
+
+    if (key === "p" && !e.repeat) {
+        togglePause();
+        return;
+    }
+
+    if (e.repeat || paused || !playing) return;
+
+    if (key === "a" || key === "arrowleft") {
+        laneDirection = -1;
+        laneMovementActive = true;
+        laneTimeLeft = laneTime;
+        laneTimerText.style.display = "block";
+    }
+
+    if (key === "d" || key === "arrowright") {
+        laneDirection = 1;
+        laneMovementActive = true;
+        laneTimeLeft = laneTime;
+        laneTimerText.style.display = "block";
+    }
+
+    keys[key] = true;
+});
+
+document.addEventListener("keyup", e => {
+    keys[e.key.toLowerCase()] = false;
+
+    const key = e.key.toLowerCase();
+
+    if (key === "a" || key === "d" ||
+        key === "arrowleft" || key === "arrowright") {
+        laneDirection = 0;
+    }
+});
+
+// MOBILE CONTROLS
+document.querySelectorAll(".control").forEach(button => {
+    const key = button.dataset.key;
+
+    button.addEventListener("pointerdown", e => {
+        e.preventDefault();
+
+        if (paused || !playing) return;
+
+        if (key === "a") {
+            laneDirection = -1;
+            laneMovementActive = true;
+            laneTimeLeft = laneTime;
+            laneTimerText.style.display = "block";
+        }
+
+        if (key === "d") {
+            laneDirection = 1;
+            laneMovementActive = true;
+            laneTimeLeft = laneTime;
+            laneTimerText.style.display = "block";
+        }
+
+        keys[key] = true;
+        button.setPointerCapture(e.pointerId);
+    });
+
+    function release() {
+        keys[key] = false;
+        if (key === "a" || key === "d") laneDirection = 0;
+    }
+
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("lostpointercapture", release);
+});
+
+// PAUSE / RESUME
+function togglePause() {
+    if (!playing || checkpointReached) return;
+
+    paused = !paused;
+    pauseBtn.textContent = paused ? "RESUME" : "PAUSE";
+
+    if (paused) {
+        cancelAnimationFrame(animationId);
+        keys = {};
+        laneDirection = 0;
+    } else {
+        lastFrameTime = performance.now();
+        lastSpawn = performance.now();
+        animationId = requestAnimationFrame(loop);
+    }
+}
+
+// NEXT LEVEL
+function goToNextGame() {
+    window.location.href = "level2.html";
+}
+
+// DRAW ROAD
+function drawRoad() {
+    ctx.fillStyle = "#426b35";
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = "#353535";
+    ctx.fillRect(road.x, 0, road.width, H);
+
+    ctx.fillStyle = "white";
+    ctx.fillRect(road.x, 0, 6, H);
+    ctx.fillRect(road.x + road.width - 6, 0, 6, H);
+
+    ctx.fillStyle = "#eee";
+
+    for (let y = -100; y < H + 100; y += 130) {
+        let position = (y + roadOffset) % H;
+        ctx.fillRect(172, position, 6, 60);
+        ctx.fillRect(322, position, 6, 60);
+    }
+}
+
+// DRAW CARS
+function drawCar(x, y, color, width, height) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, width, height);
+
+    ctx.fillStyle = "#b9d6df";
+    ctx.fillRect(x + 6, y + 12, width - 12, 17);
+    ctx.fillRect(x + 6, y + height - 25, width - 12, 14);
+
+    ctx.fillStyle = "#111";
+    ctx.fillRect(x - 4, y + 12, 5, 17);
+    ctx.fillRect(x + width - 1, y + 12, 5, 17);
+    ctx.fillRect(x - 4, y + height - 25, 5, 17);
+    ctx.fillRect(x + width - 1, y + height - 25, 5, 17);
+}
+
+// PLAYER MOVEMENT
+function movePlayer(dt) {
+    if (keys["w"] || keys["arrowup"]) car.speed += 0.08;
+    if (keys["s"] || keys["arrowdown"]) car.speed -= 0.12;
+
+    car.speed = Math.max(0, Math.min(car.speed, 12));
+
+    if (laneMovementActive) {
+        laneTimeLeft -= dt;
+
+        if (laneTimeLeft <= 0) {
+            laneTimeLeft = 0;
+            laneMovementActive = false;
+            laneDirection = 0;
+
+            const nearestLane = [90, 230, 380].reduce(
+                (closest, lane) =>
+                    Math.abs(lane - car.x) < Math.abs(closest - car.x)
+                        ? lane
+                        : closest
+            );
+
+            car.x = nearestLane;
+            laneTimerText.style.display = "none";
+        } else {
+            car.x += laneDirection * laneSpeed * (dt * 60);
+
+            car.x = Math.max(
+                roadLeft,
+                Math.min(car.x, roadRight - car.width)
+            );
+
+            laneTimerText.textContent =
+                "FREE LANE MOVEMENT: " + laneTimeLeft.toFixed(1) + "s";
+        }
+    }
+}
+
+// SPAWN TRAFFIC
+function spawnTraffic() {
+    const trafficLanes = [90, 230, 380];
+
+    traffic.push({
+        x: trafficLanes[Math.floor(Math.random() * trafficLanes.length)],
+        y: -100,
+        speed: Math.random() * 2 + 1,
+        color: ["#d94b42", "#4169e1", "#e8e8e8", "#e5b83b"][
+            Math.floor(Math.random() * 4)
+        ],
+        counted: false
+    });
+}
+
+// UPDATE TRAFFIC
+function updateTraffic() {
+    for (let i = traffic.length - 1; i >= 0; i--) {
+        const enemy = traffic[i];
+
+        enemy.y += enemy.speed + car.speed * 0.6;
+        drawCar(enemy.x, enemy.y, enemy.color, 40, 75);
+
+        if (
+            car.x < enemy.x + 40 &&
+            car.x + car.width > enemy.x &&
+            car.y < enemy.y + 75 &&
+            car.y + car.height > enemy.y
+        ) {
+            endGame();
+            return;
+        }
+
+        if (!enemy.counted && enemy.y > car.y + car.height) {
+            carsDodged++;
+            enemy.counted = true;
+            dodgedText.textContent = carsDodged;
+        }
+
+        if (enemy.y > H) traffic.splice(i, 1);
+    }
+}
+
+// UPDATE DASHBOARD
+function updateHUD() {
+    speedText.textContent = Math.round(car.speed * 15);
+
+    distanceText.textContent =
+        distance >= 1000
+        ? (distance / 1000).toFixed(2) + " km"
+        : Math.floor(distance) + " m";
+}
+
+// UPDATE STATISTICS
+function updateStatistics(dt) {
+    totalTime += dt;
+    speedTotal += car.speed * 15 * dt;
+
+    averageSpeedText.textContent = Math.round(
+        totalTime > 0 ? speedTotal / totalTime : 0
+    );
+}
+
+// CHECKPOINT
+function reachCheckpoint() {
+    checkpointReached = true;
+    paused = true;
+
+    distance = CHECKPOINT_DISTANCE;
+    updateHUD();
+
+    keys = {};
+    laneDirection = 0;
+    laneMovementActive = false;
+
+    cancelAnimationFrame(animationId);
+
+    pauseBtn.style.display = "none";
+    restartBtn.style.display = "none";
+    laneTimerText.style.display = "none";
+    checkpointNotice.style.display = "none";
+
+    nextGamePopup.style.display = "block";
+}
+
+// GAME OVER
+function endGame() {
+    playing = false;
+    paused = false;
+
+    pauseBtn.style.display = "none";
+    restartBtn.style.display = "block";
+}
+
+// RESTART
+function restartGame() {
+    car.x = 230;
+    car.y = 460;
+    car.speed = 0;
+
+    traffic = [];
+    distance = 0;
+    roadOffset = 0;
+
+    carsDodged = 0;
+    totalTime = 0;
+    speedTotal = 0;
+
+    laneTimeLeft = laneTime;
+    laneMovementActive = false;
+    laneDirection = 0;
+
+    laneTimerText.style.display = "none";
+    nextGamePopup.style.display = "none";
+    checkpointNotice.style.display = "block";
+
+    checkpointReached = false;
+
+    lastSpawn = 0;
+    lastFrameTime = 0;
+
+    playing = true;
+    paused = false;
+    keys = {};
+
+    pauseBtn.textContent = "PAUSE";
+    pauseBtn.style.display = "block";
+    restartBtn.style.display = "none";
+
+    dodgedText.textContent = "0";
+    averageSpeedText.textContent = "0";
+    speedText.textContent = "0";
+    distanceText.textContent = "0 m";
+
+    cancelAnimationFrame(animationId);
+    loop(0);
+}
+
+// GAME LOOP
+function loop(time) {
+    if (!playing || paused || checkpointReached) return;
+
+    let dt = lastFrameTime === 0
+        ? 0
+        : Math.min((time - lastFrameTime) / 1000, 0.05);
+
+    lastFrameTime = time;
+
+    ctx.clearRect(0, 0, W, H);
+
+    drawRoad();
+    movePlayer(dt);
+
+    roadOffset = (roadOffset + car.speed) % H;
+
+    let distanceTravelled = car.speed * 0.1;
+
+    distance = Math.min(
+        distance + distanceTravelled,
+        CHECKPOINT_DISTANCE
+    );
+
+    updateHUD();
+
+    if (distance >= CHECKPOINT_DISTANCE) {
+        reachCheckpoint();
+        return;
+    }
+
+    if (time - lastSpawn > 1300) {
+        spawnTraffic();
+        lastSpawn = time;
+    }
+
+    updateTraffic();
+
+    if (!playing) return;
+
+    updateStatistics(dt);
+    drawCar(car.x, car.y, "#b8d43c", car.width, car.height);
+
+    animationId = requestAnimationFrame(loop);
+}
+
+loop(0);
+</script>
+</body>
+</html>

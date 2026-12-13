@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080b12;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* BACKGROUND */
+
+.background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(circle at 75% 35%, rgba(0,120,255,0.18), transparent 35%),
+        radial-gradient(circle at 15% 80%, rgba(120,40,255,0.14), transparent 35%),
+        #080b12;
+}
+
+.grid {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.12;
+    background-image:
+        linear-gradient(#6b8db5 1px, transparent 1px),
+        linear-gradient(90deg, #6b8db5 1px, transparent 1px);
+    background-size: 45px 45px;
+    mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+/* NAVIGATION */
+
+nav {
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8%;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: #438dff;
+}
+
+nav a {
+    color: #a9b2c3;
+    text-decoration: none;
+    margin-left: 30px;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+nav a:hover {
+    color: white;
+}
+
+/* HERO */
+
+.hero {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    padding: 60px 10%;
+    gap: 50px;
+}
+
+.content {
+    flex: 1;
+    max-width: 580px;
+}
+
+.tag {
+    display: inline-block;
+    color: #69a5ff;
+    border: 1px solid rgba(80,150,255,0.4);
+    background: rgba(40,110,220,0.1);
+    padding: 9px 15px;
+    border-radius: 4px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-size: clamp(45px, 7vw, 78px);
+    line-height: 1.05;
+    letter-spacing: -3px;
+}
+
+h1 span {
+    color: #438dff;
+}
+
+.description {
+    color: #9ba8bd;
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 470px;
+    margin-top: 25px;
+}
+
+.buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 35px;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 15px 28px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.play {
+    background: #438dff;
+    border: 1px solid #438dff;
+    color: white;
+}
+
+.play:hover {
+    background: #2373e8;
+    box-shadow: 0 0 25px rgba(67,141,255,0.4);
+    transform: translateY(-3px);
+}
+
+.explore {
+    background: transparent;
+    border: 1px solid #39475d;
+    color: white;
+}
+
+.explore:hover {
+    border-color: #438dff;
+    color: #70aaff;
+}
+
+/* GAME ART */
+
+.art {
+    flex: 1;
+    min-width: 0;
+    height: 360px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.orbit {
+    position: absolute;
+    width: 310px;
+    height: 310px;
+    border: 1px solid rgba(70,140,255,0.25);
+    border-radius: 50%;
+    animation: rotate 18s linear infinite;
+}
+
+.orbit::before {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: #438dff;
+    border-radius: 50%;
+    top: 25px;
+    left: 45px;
+    box-shadow: 0 0 20px #438dff;
+}
+
+.orbit.two {
+    width: 240px;
+    height: 240px;
+    border-color: rgba(140,90,255,0.3);
+    animation-direction: reverse;
+}
+
+.core {
+    width: 175px;
+    height: 175px;
+    border-radius: 35px;
+    background: linear-gradient(145deg, #193d72, #101a36);
+    border: 1px solid #438dff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 65px;
+    box-shadow: 0 0 70px rgba(40,110,255,0.25);
+    transform: rotate(-8deg);
+}
+
+@keyframes rotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* BOTTOM SECTION */
+
+.bottom {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 28px 10%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #68758a;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.bottom strong {
+    color: #dce5f5;
+}
+
+@media(max-width:800px) {
+    nav {
+        padding: 0 5%;
+    }
+
+    nav a {
+        margin-left: 12px;
+    }
+
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 60px 7% 20px;
+        gap: 20px;
+    }
+
+    .content {
+        margin: auto;
+    }
+
+    .description {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .buttons {
+        justify-content: center;
+    }
+
+    .art {
+        width: 100%;
+        height: 300px;
+    }
+
+    .bottom {
+        padding: 25px 5%;
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+@media(max-width:450px) {
+    nav {
+        height: 70px;
+    }
+
+    nav a {
+        font-size: 12px;
+        margin-left: 9px;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+
+    .orbit {
+        width: 250px;
+        height: 250px;
+    }
+
+    .orbit.two {
+        width: 195px;
+        height: 195px;
+    }
+
+    .core {
+        width: 140px;
+        height: 140px;
+        font-size: 50px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+<div class="grid"></div>
+
+<nav>
+    <div class="logo">GAME<span>ZONE.</span></div>
+
+    <div>
+        <a href="#">HOME</a>
+        <a href="#about">ABOUT</a>
+    </div>
+</nav>
+
+<main class="hero">
+
+    <section class="content">
+
+        <div class="tag">YOUR NEXT ADVENTURE STARTS HERE</div>
+
+        <h1>
+            READY.<br>
+            SET.<br>
+            <span>PLAY.</span>
+        </h1>
+
+        <p class="description">
+            Enter a world of challenges, adventure and endless possibilities.
+            Get ready to test your skills, explore new worlds and make every
+            moment count.
+        </p>
+
+        <div class="buttons">
+            <button class="play" onclick="startGame()">
+                PLAY NOW &nbsp; →
+            </button>
+
+            <button class="explore" onclick="learnMore()">
+                LEARN MORE
+            </button>
+        </div>
+
+    </section>
+
+    <section class="art">
+        <div class="orbit"></div>
+        <div class="orbit two"></div>
+        <div class="core">🎮</div>
+    </section>
+
+</main>
+
+<footer class="bottom" id="about">
+    <span> <strong>GAMEZONE</strong> &nbsp; | &nbsp; THE WORLD IS YOURS</span>
+    <span>BUILT FOR THE LOVE OF GAMING</span>
+</footer>
+
+<script>
+function startGame() {
+      window.location.href = "jollof.html";
+}
+
+function learnMore() {
+    document.getElementById("about").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+</script>
+
+</body>
+</html>
