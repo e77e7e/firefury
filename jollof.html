@@ -220,7 +220,7 @@ canvas { width: 100%; height: 100%; display: block; }
         <div>AVG SPEED: <strong id="averageSpeed">0</strong> km/h</div>
     </div>
 
-    <div id="laneTimer">FREE LANE MOVEMENT: 8.0s</div>
+    <div id="laneTimer">FREE LANE MOVEMENT: 4.0s</div>
 </div>
 
 <div id="controls">
@@ -263,8 +263,9 @@ let car = {
     speed: 0
 };
 
-let laneTime = 8;
-let laneTimeLeft = 8;
+// FREE LANE MOVEMENT
+let laneTime = 4;
+let laneTimeLeft = 4;
 let laneMovementActive = false;
 let laneDirection = 0;
 let laneSpeed = 4;
@@ -290,6 +291,8 @@ let speedTotal = 0;
 // KEYBOARD
 document.addEventListener("keydown", e => {
     const key = e.key.toLowerCase();
+
+    if (key.startsWith("arrow")) e.preventDefault();
 
     if (key === "p" && !e.repeat) {
         togglePause();
@@ -437,15 +440,6 @@ function movePlayer(dt) {
             laneTimeLeft = 0;
             laneMovementActive = false;
             laneDirection = 0;
-
-            const nearestLane = [90, 230, 380].reduce(
-                (closest, lane) =>
-                    Math.abs(lane - car.x) < Math.abs(closest - car.x)
-                        ? lane
-                        : closest
-            );
-
-            car.x = nearestLane;
             laneTimerText.style.display = "none";
         } else {
             car.x += laneDirection * laneSpeed * (dt * 60);
@@ -630,7 +624,8 @@ function loop(time) {
         return;
     }
 
-    if (time - lastSpawn > 1300) {
+    // INCREASED TRAFFIC FREQUENCY
+    if (time - lastSpawn > 650) {
         spawnTraffic();
         lastSpawn = time;
     }
